@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F5F5F2">
+<title>AI 비서실</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ─────────────────────────────── 로그인 게이트 -->
+<div id="loginScreen" class="screen screen--login">
+  <main class="login-card">
+    <div class="login-brand">
+      <span class="login-mark" aria-hidden="true">🏢</span>
+      <div class="login-brand-text">
+        <h1>AI 비서실</h1>
+        <p>메타 뮤즈 · 피클AI와 자동 회의</p>
+      </div>
+    </div>
+
+    <div id="googleButton" class="google-slot" aria-label="Google 로그인"></div>
+    <p id="loginHint" class="login-hint">Google 계정으로 로그인하세요.</p>
+
+    <button id="devLoginToggle" class="link-btn" type="button" hidden>ID 토큰으로 로그인 (개발용)</button>
+    <form id="devLoginForm" class="dev-login" hidden>
+      <label for="devToken">Google ID 토큰</label>
+      <textarea id="devToken" rows="3" spellcheck="false" placeholder="eyJhbGciOiJSUzI1NiIs..."></textarea>
+      <button type="submit" class="primary-btn">로그인</button>
+    </form>
+
+    <p class="login-foot">
+      세션은 이 탭(sessionStorage)에만 저장되고 24시간 뒤 만료돼요.<br>
+      이 화면에는 어떤 비밀값도 들어 있지 않습니다.
+    </p>
+  </main>
+</div>
+
+<!-- ─────────────────────────────── 앱 -->
+<div id="appScreen" class="screen screen--app" hidden>
+  <header class="appbar">
+    <div class="appbar-title"><span aria-hidden="true">🏢</span> AI 비서실</div>
+    <div class="appbar-right">
+      <span id="userEmail" class="user-email"></span>
+      <button id="logoutBtn" class="icon-btn" type="button" aria-label="로그아웃" title="로그아웃">⏏</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="화면 전환">
+    <button class="tab is-active" role="tab" aria-selected="true" data-tab="office">비서실 지시</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="chat">에이전트 채팅방</button>
+  </nav>
+
+  <!-- 비서실 지시 -->
+  <section id="panel-office" class="panel is-active" role="tabpanel" aria-label="비서실 지시">
+    <div class="office-head">
+      <div class="target-picker" role="group" aria-label="대상 선택">
+        <button class="target is-active" type="button" data-target="web">
+          <span class="dot dot--muse" aria-hidden="true"></span>메타 뮤즈
+        </button>
+        <button class="target" type="button" data-target="pickle">
+          <span class="dot dot--pickle" aria-hidden="true"></span>피클AI
+        </button>
+      </div>
+      <p class="office-hint">한 번 묻고 답을 기다려요 · 25초마다 새 소식 확인</p>
+    </div>
+
+    <div id="officeList" class="office-list" aria-live="polite"></div>
+
+    <div class="dock">
+      <form id="officeForm" class="composer">
+        <textarea id="officeInput" class="composer-input" rows="1" maxlength="8000"
+          placeholder="지시할 내용을 적어 주세요"></textarea>
+        <button type="submit" id="officeSend" class="send-btn" aria-label="보내기">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12.6 2-12.6 2z"/></svg>
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- 에이전트 채팅방 -->
+  <section id="panel-chat" class="panel" role="tabpanel" aria-label="에이전트 채팅방" hidden>
+    <div class="chat-head">
+      <div class="participants" aria-label="대화 상대">
+        <span class="participant"><span class="avatar avatar--pickle" aria-hidden="true">피</span>피클AI</span>
+        <span class="participant"><span class="avatar avatar--muse" aria-hidden="true">뮤</span>메타 뮤즈</span>
+      </div>
+      <div class="chat-tools">
+        <span id="archivedChip" class="archived-chip" hidden>정리됨 <b id="archivedCount">0</b>건</span>
+        <button id="tidyBtn" class="chip-btn" type="button">정리</button>
+        <button id="undoBtn" class="chip-btn" type="button" disabled>되돌리기</button>
+      </div>
+    </div>
+
+    <div id="chatList" class="chat-list" aria-live="polite"></div>
+
+    <div id="chatStatus" class="chat-status" hidden>
+      <span class="pulse" aria-hidden="true"></span>
+      <span id="chatStatusText"></span>
+    </div>
+
+    <div class="dock dock--chat">
+      <div class="mode-row" role="group" aria-label="전송 방식">
+        <button class="mode is-active" type="button" data-mode="single">💬 1회 질문</button>
+        <button class="mode" type="button" data-mode="meeting">🤝 자동 회의</button>
+      </div>
+
+      <div id="turnRow" class="turn-row" hidden>
+        <button class="turn-pill is-active" type="button" data-turns="4">4턴</button>
+        <button class="turn-pill" type="button" data-turns="6">6턴</button>
+        <button class="turn-pill" type="button" data-turns="8">8턴</button>
+      </div>
+      <p id="chatGuide" class="composer-guide" hidden></p>
+
+      <form id="chatForm" class="composer">
+        <textarea id="chatInput" class="composer-input" rows="1" maxlength="8000"
+          placeholder="지시할 내용을 적어 주세요"></textarea>
+        <button type="submit" id="chatSend" class="send-btn" aria-label="보내기">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12.6 2-12.6 2z"/></svg>
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
