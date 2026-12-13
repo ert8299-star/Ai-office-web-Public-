@@ -7,6 +7,6 @@
  * 이 두 값은 공개되어도 되는 값입니다. RELAY_SHARED_KEY 같은 공용 키는 절대 넣지 마세요.
  */
 window.AI_OFFICE_CONFIG = {
-  GOOGLE_CLIENT_ID: "",
-  RELAY_BASE_URL: ""
+  GOOGLE_CLIENT_ID: "676972262302-7vc1fk5k4k91vkvf5p4a3pkglu149djl.apps.googleusercontent.com",
+  RELAY_BASE_URL: "https://ai-office-relay-xua8.onrender.com"
 };
